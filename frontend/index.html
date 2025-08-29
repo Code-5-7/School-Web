@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduManage - School ERP System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo::before {
+            content: "🎓";
+            -webkit-text-fill-color: initial;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            background: var(--light);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-profile:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            max-width: 1400px;
+            margin: 2rem auto;
+            gap: 2rem;
+            padding: 0 2rem;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            animation: slideIn 0.6s ease-out;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .menu-section {
+            margin-bottom: 2rem;
+        }
+
+        .menu-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #9ca3af;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            color: var(--dark);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            background: var(--light);
+            transform: translateX(5px);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .menu-icon {
+            width: 20px;
+            height: 20px;
+            opacity: 0.7;
+        }
+
+        .content {
+            flex: 1;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card.students::before { background: linear-gradient(90deg, #4f46e5, #7c3aed); }
+        .stat-card.teachers::before { background: linear-gradient(90deg, #06b6d4, #0891b2); }
+        .stat-card.classes::before { background: linear-gradient(90deg, #10b981, #059669); }
+        .stat-card.attendance::before { background: linear-gradient(90deg, #f59e0b, #d97706); }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.students { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+        .stat-icon.teachers { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+        .stat-icon.classes { background: linear-gradient(135deg, #10b981, #059669); }
+        .stat-icon.attendance { background: linear-gradient(135deg, #f59e0b, #d97706); }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .stat-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .stat-change.positive {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .stat-change.negative {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--light);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--light);
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.active {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .status-badge.inactive {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn.edit {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .action-btn.delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--light);
+            border-radius: 12px;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1rem;
+            background: var(--light);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: var(--light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #e5e7eb;
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.875rem;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--light);
+            border-radius: 12px;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: static;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">EduManage</div>
+            <div class="nav-links">
+                <a href="#" class="nav-link">Dashboard</a>
+                <a href="#" class="nav-link">Reports</a>
+                <a href="#" class="nav-link">Settings</a>
+                <div class="user-profile">
+                    <div class="user-avatar">1625</div>
+                    <span>Kamaaaaa</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="menu-section">
+                <div class="menu-title">Main Menu</div>
+                <a class="menu-item active" onclick="showSection('dashboard')">
+                    <span class="menu-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a class="menu-item" onclick="showSection('students')">
+                    <span class="menu-icon">👥</span>
+                    <span>Students</span>
+                </a>
+                <a class="menu-item" onclick="showSection('teachers')">
+                    <span class="menu-icon">👨‍🏫</span>
+                    <span>Teachers</span>
+                </a>
+                <a class="menu-item" onclick="showSection('classes')">
+                    <span class="menu-icon">📚</span>
+                    <span>Classes</span>
+                </a>
+                <a class="menu-item" onclick="showSection('attendance')">
+                    <span class="menu-icon">✅</span>
+                    <span>Attendance</span>
+                </a>
+                <a class="menu-item" onclick="showSection('grades')">
+                    <span class="menu-icon">📝</span>
+                    <span>Grades</span>
+                </a>
+                <a class="menu-item" onclick="showSection('timetable')">
+                    <span class="menu-icon">📅</span>
+                    <span>Timetable</span>
+                </a>
+                <a class="menu-item" onclick="showSection('fees')">
+                    <span class="menu-icon">💰</span>
+                    <span>Fees</span>
+                </a>
+            </div>
+            <div class="menu-section">
+                <div class="menu-title">Administration</div>
+                <a class="menu-item" onclick="showSection('library')">
+                    <span class="menu-icon">📖</span>
+                    <span>Library</span>
+                </a>
+                <a class="menu-item" onclick="showSection('transport')">
+                    <span class="menu-icon">🚌</span>
+                    <span>Transport</span>
+                </a>
+                <a class="menu-item" onclick="showSection('events')">
+                    <span class="menu-icon">🎉</span>
+                    <span>Events</span>
+                </a>
+                <a class="menu-item" onclick="showSection('notices')">
+                    <span class="menu-icon">📢</span>
+                    <span>Notices</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="content">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section active">
+                <div class="dashboard-grid">
+                    <div class="stat-card students">
+                        <div class="stat-header">
+                            <div class="stat-icon students">👥</div>
+                            <span class="stat-change positive">↑ 12%</span>
+                        </div>
+                        <div class="stat-value">1,250</div>
+                        <div class="stat-label">Total Students</div>
+                    </div>
+                    <div class="stat-card teachers">
+                        <div class="stat-header">
+                            <div class="stat-icon teachers">👨‍🏫</div>
+                            <span class="stat-change positive">↑ 5%</span>
+                        </div>
+                        <div class="stat-value">85</div>
+                        <div class="stat-label">Total Teachers</div>
+                    </div>
+                    <div class="stat-card classes">
+                        <div class="stat-header">
+                            <div class="stat-icon classes">📚</div>
+                            <span class="stat-change positive">↑ 8%</span>
+                        </div>
+                        <div class="stat-value">42</div>
+                        <div class="stat-label">Active Classes</div>
+                    </div>
+                    <div class="stat-card attendance">
+                        <div class="stat-header">
+                            <div class="stat-icon attendance">✅</div>
+                            <span class="stat-change negative">↓ 2%</span>
+                        </div>
+                        <div class="stat-value">94.5%</div>
+                        <div class="stat-label">Attendance Rate</div>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <h2 class="section-title">Recent Activities</h2>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Activity</th>
+                                <th>User</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>New student enrolled</td>
+                                <td>Admin</td>
+                                <td>2 hours ago</td>
+                                <td><span class="status-badge active">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td>Attendance marked for Class 10A</td>
+                                <td>Mrs. Smith</td>
+                                <td>3 hours ago</td>
+                                <td><span class="status-badge active">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td>Fee payment received</td>
+                                <td>System</td>
+                                <td>5 hours ago</td>
+                                <td><span class="status-badge active">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td>New assignment posted</td>
+                                <td>Mr. Johnson</td>
+                                <td>Yesterday</td>
+                                <td><span class="status-badge pending">Pending</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Students Section -->
+            <div id="students" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Students Management</h2>
+                    <button class="btn btn-primary" onclick="openModal('studentModal')">
+                        <span>+</span> Add Student
+                    </button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search students...">
+                    <button class="filter-btn">🔍 Filter</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Class</th>
+                                <th>Parent Contact</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#STD001</td>
+                                <td>Alice Wahome</td>
+                                <td>10A</td>
+                                <td>+254 712 345 678</td>
+                                <td><span class="status-badge active">Active</span></td>
+                                <td>
+                                    <div class="actions">
+                                        <button class="action-btn edit">✏️</button>
+                                        <button class="action-btn delete">🗑️</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#STD002</td>
+                                <td>Bob Colimo</td>
+                                <td>9B</td>
+                                <td>+254 723 456 789</td>
+                                <td><span class="status-badge active">Active</span></td>
+                                <td>
+                                    <div class="actions">
+                                        <button class="action-btn edit">✏️</button>
+                                        <button class="action-btn delete">🗑️</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#STD003</td>
+                                <td>Carol Shamahoho</td>
+                                <td>11C</td>
+                                <td>+254 734 567 890</td>
+                                <td><span class="status-badge active">Active</span></td>
+                                <td>
+                                    <div class="actions">
+                                        <button class="action-btn edit">✏️</button>
+                                        <button class="action-btn delete">🗑️</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Teachers Section -->
+            <div id="teachers" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Teachers Management</h2>
+                    <button class="btn btn-primary" onclick="openModal('teacherModal')">
+                        <span>+</span> Add Teacher
+                    </button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search teachers...">
+                    <button class="filter-btn">🔍 Filter</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Subject</th>
+                                <th>Contact</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#TCH001</td>
+                                <td>Mrs. Sarah Shimoli</td>
+                                <td>Mathematics</td>
+                                <td>+254 700 111 222</td>
+                                <td><span class="status-badge active">Active</span></td>
+                                <td>
+                                    <div class="actions">
+                                        <button class="action-btn edit">✏️</button>
+                                        <button class="action-btn delete">🗑️</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#TCH002</td>
+                                <td>Mr. John Daudi</td>
+                                <td>Science</td>
+                                <td>+254 711 222 333</td>
+                                <td><span class="status-badge active">Active</span></td>
+                                <td>
+                                    <div class="actions">
+                                        <button class="action-btn edit">✏️</button>
+                                        <button class="action-btn delete">🗑️</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Other sections... -->
+            <div id="classes" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Classes Management</h2>
+                    <button class="btn btn-primary">
+                        <span>+</span> Add Class
+                    </button>
+                </div>
+                <p>Manage your classes here...</p>
+            </div>
+
+            <div id="attendance" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Attendance Tracking</h2>
+                    <button class="btn btn-primary">
+                        <span>
+                            +</span> Mark Attendance
+                                                </button>
+                                            </div>
+                                            <p>Track and manage attendance records here...</p>
+                                        </div>
+
+                                        <div id="grades" class="section">
+                                            <div class="section-header">
+                                                <h2 class="section-title">Grades Management</h2>
+                                                <button class="btn btn-primary">
+                                                    <span>+</span> Add Grade
+                                                </button>
+                                            </div>
+                                            <p>Manage student grades here...</p>
+                                        </div>
+
+                                        <div id="timetable" class="section">
+                                            <div class="section-header">
+                                                <h2 class="section-title">Timetable</h2>
+                                                <button class="btn btn-primary">
+                                                    <span>+</span> Add Timetable
+                                                </button>
+                                            </div>
+                                            <p>View and edit class timetables here...</p>
+                                        </div>
+
+                                        <div id="fees" class="section">
+                                            <div class="section-header">
+                                                <h2 class="section-title">Fees Management</h2>
+                                                <button class="btn btn-primary">
+                                                    <span>+</span> Add Fee Record
+                                                </button>
+                                            </div>
+                                            <p>Manage student fee records here...</p>
+                                        </div>
+
+                                        <div id="library" class="section">
+                                            <div class="section-header">
+                                                <h2 class="section-title">Library Management</h2>
+                                                <button class="btn btn-primary">
+                                                    <span>+</span> Add Book
+                                                </button>
+                                            </div>
+                                            <p>Manage library books and records here...</p>
+                                        </div>
+
+                                        <div id="transport" class="section">
+                                            <div class="section-header">
+                                                <h2 class="section-title">Transport Management</h2>
+                                                <button class="btn btn-primary">
+                                                    <span>+</span> Add Vehicle
+                                                </button>
+                                            </div>
+                                            <p>Manage transport vehicles and routes here...</p>
+                                        </div>
+
+                                        <div id="events" class="section">
+                                            <div class="section-header">
+                                                <h2 class="section-title">Events</h2>
+                                                <button class="btn btn-primary">
+                                                    <span>+</span> Add Event
+                                                </button>
+                                            </div>
+                                            <p>Manage school events here...</p>
+                                        </div>
+
+                                        <div id="notices" class="section">
+                                            <div class="section-header">
+                                                <h2 class="section-title">Notices</h2>
+                                                <button class="btn btn-primary">
+                                                    <span>+</span> Add Notice
+                                                </button>
+                                            </div>
+                                            <p>Post and manage school notices here...</p>
+                                        </div>
+                                    </main>
+                                </div>
+
+                                <!-- Student Modal -->
+                                <div id="studentModal" class="modal">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <span class="modal-title">Add Student</span>
+                                            <button class="close-btn" onclick="closeModal('studentModal')">✖️</button>
+                                        </div>
+                                        <form>
+                                            <div class="form-group">
+                                                <label class="form-label">Full Name</label>
+                                                <input type="text" class="form-input" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Class</label>
+                                                <input type="text" class="form-input" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Parent Contact</label>
+                                                <input type="text" class="form-input" required>
+                                            </div>
+                                            <div class="form-actions">
+                                                <button type="button" class="btn btn-secondary" onclick="closeModal('studentModal')">Cancel</button>
+                                                <button type="submit" class="btn btn-primary">Add Student</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <!-- Teacher Modal -->
+                                <div id="teacherModal" class="modal">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <span class="modal-title">Add Teacher</span>
+                                            <button class="close-btn" onclick="closeModal('teacherModal')">✖️</button>
+                                        </div>
+                                        <form>
+                                            <div class="form-group">
+                                                <label class="form-label">Full Name</label>
+                                                <input type="text" class="form-input" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Subject</label>
+                                                <input type="text" class="form-input" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Contact</label>
+                                                <input type="text" class="form-input" required>
+                                            </div>
+                                            <div class="form-actions">
+                                                <button type="button" class="btn btn-secondary" onclick="closeModal('teacherModal')">Cancel</button>
+                                                <button type="submit" class="btn btn-primary">Add Teacher</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <script>
+                                    function showSection(sectionId) {
+                                        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+                                        document.getElementById(sectionId).classList.add('active');
+                                        document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+                                        document.querySelectorAll('.menu-item').forEach(item => {
+                                            if (item.getAttribute('onclick') && item.getAttribute('onclick').includes(sectionId)) {
+                                                item.classList.add('active');
+                                            }
+                                        });
+                                    }
+
+                                    function openModal(modalId) {
+                                        document.getElementById(modalId).classList.add('active');
+                                    }
+
+                                    function closeModal(modalId) {
+                                        document.getElementById(modalId).classList.remove('active');
+                                    }
+
+                                    // Optional: Close modal on background click
+                                    document.querySelectorAll('.modal').forEach(modal => {
+                                        modal.addEventListener('click', function(e) {
+                                            if (e.target === modal) {
+                                                modal.classList.remove('active');
+                                            }
+                                        });
+                                    });
+                                </script>
+                            </body>
+                            </html>
